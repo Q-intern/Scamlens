@@ -1,0 +1,26 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime data & secrets (never commit!)
+data/
+*.db
+*.db-shm
+*.db-wal
+secret.key
+.env
+.env.*
+*accessKeys*.csv
+
+# Local ML model weights
+scam_model/

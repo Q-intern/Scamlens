@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.git/
+data/*.db*
+data/secret.key
+scam_model/

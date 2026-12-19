@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+# Tùy chọn khi đã có thư mục scam_model/ (PhoBERT fine-tune):
+# torch
+# transformers
+# Chạy test: pytest httpx

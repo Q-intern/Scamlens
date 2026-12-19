@@ -1,21 +1,38 @@
 version: 0.2
 
+env:
+  variables:
+    AWS_REGION: ap-southeast-2
+    ECR_URI: 563921150219.dkr.ecr.ap-southeast-2.amazonaws.com/scamlens-api
+    LAMBDA_FN: scamlens-api-fn
+    WEB_BUCKET: scamlens-web-563921150219
+    CF_DIST_ID: EGKHKVMO3U41Q
+
 phases:
   install:
     runtime-versions:
-      nodejs: 20
+      python: 3.11
     commands:
-      - echo "Cai dat thu vien..."
-      - npm ci
+      - pip install --no-cache-dir -r requirements.txt pytest httpx scikit-learn
+  pre_build:
+    commands:
+      - echo "=== 1. Chay kiem thu tu dong ==="
+      - pytest -v
+      - echo "=== 2. Dang nhap Amazon ECR ==="
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin 563921150219.dkr.ecr.$AWS_REGION.amazonaws.com
   build:
     commands:
-      - echo "Dang build du an..."
-      - npm run build
+      - echo "=== 3. Build Docker image cho Lambda ==="
+      - docker build -f Dockerfile.lambda -t $ECR_URI:latest -t $ECR_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION .
   post_build:
     commands:
-      - echo "Build hoan tat!"
-
-artifacts:
-  files:
-    - '**/*'
-  base-directory: dist   # Thư mục chứa kết quả sau khi build (có thể là build/ tùy framework)
+      - echo "=== 4. Push image len ECR ==="
+      - docker push $ECR_URI:latest
+      - docker push $ECR_URI:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - echo "=== 5. Cap nhat AWS Lambda ==="
+      - aws lambda update-function-code --region $AWS_REGION --function-name $LAMBDA_FN --image-uri $ECR_URI:latest
+      - echo "=== 6. Dong bo Frontend len S3 & xoa cache CloudFront ==="
+      - aws s3 cp static/index.html s3://$WEB_BUCKET/index.html --content-type "text/html; charset=utf-8"
+      - aws s3 cp static/style.css s3://$WEB_BUCKET/static/style.css --content-type "text/css; charset=utf-8"
+      - aws s3 cp static/app.js s3://$WEB_BUCKET/static/app.js --content-type "application/javascript; charset=utf-8"
+      - aws cloudfront create-invalidation --distribution-id $CF_DIST_ID --paths "/*"

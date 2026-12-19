@@ -1,0 +1,21 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - echo "Cai dat thu vien..."
+      - npm ci
+  build:
+    commands:
+      - echo "Dang build du an..."
+      - npm run build
+  post_build:
+    commands:
+      - echo "Build hoan tat!"
+
+artifacts:
+  files:
+    - '**/*'
+  base-directory: dist   # Thư mục chứa kết quả sau khi build (có thể là build/ tùy framework)
